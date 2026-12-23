@@ -1,7 +1,7 @@
 import { createClient } from "../../../../lib/supabase/server";
 import { getProfile } from "../../../../lib/repositories/profile.repository";
 import { redirect } from "next/navigation";
-import { updateUserRole, deleteUser } from "../../actions/attendee.actions";
+import { updateUserRole } from "../../actions/user.actions";
 import { DeleteUserButton } from "../../../../components/features/admin/delete-user-button";
 
 export const dynamic = "force-dynamic";

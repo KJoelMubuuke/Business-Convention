@@ -43,9 +43,10 @@ export async function updateAttendee(
   return { error: error?.message ?? null };
 }
 
-export async function deleteAttendee(id: string): Promise<void> {
+export async function deleteAttendee(id: string): Promise<{ error?: string }> {
   const supabase = await createClient();
-  await supabase.from("attendees").delete().eq("id", id);
+  const { error } = await supabase.from("attendees").delete().eq("id", id);
+  return error ? { error: error.message } : {};
 }
 
 export async function checkDuplicateAttendee(
@@ -54,6 +55,17 @@ export async function checkDuplicateAttendee(
   conventionId: string
 ): Promise<boolean> {
   const supabase = await createClient();
+
+  // Registerers can only read their own records, so ask the database function,
+  // which checks every record without exposing it (supabase/migrations).
+  const { data: exists, error } = await supabase.rpc("attendee_exists", {
+    p_full_name: fullName,
+    p_church: church,
+    p_convention_id: conventionId,
+  });
+  if (!error) return Boolean(exists);
+
+  // Fallback until the migration that adds the function has been run.
   const { data } = await supabase
     .from("attendees")
     .select("id")
@@ -64,11 +76,20 @@ export async function checkDuplicateAttendee(
   return (data?.length ?? 0) > 0;
 }
 
-export async function checkInAttendee(id: string): Promise<{ error: string | null }> {
+/**
+ * Records the arrival time once. A second check-in (two desks, or a badge
+ * used twice) is reported instead of overwriting the first time.
+ */
+export async function checkInAttendee(
+  id: string
+): Promise<{ error: string | null; alreadyCheckedIn?: boolean }> {
   const supabase = await createClient();
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from("attendees")
     .update({ checked_in_at: new Date().toISOString() })
-    .eq("id", id);
-  return { error: error?.message ?? null };
+    .eq("id", id)
+    .is("checked_in_at", null)
+    .select("id");
+  if (error) return { error: error.message };
+  return { error: null, alreadyCheckedIn: (data?.length ?? 0) === 0 };
 }
