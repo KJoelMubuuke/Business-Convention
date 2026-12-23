@@ -37,7 +37,9 @@ export async function updateSession(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  if (user && isAuthPage) {
+  // Signed-in users skip the sign-in pages, but not the reset page: it is
+  // where a reset link lands, and a signed-in user may change password there.
+  if (user && isAuthPage && !isResetPage) {
     const url = request.nextUrl.clone();
     url.pathname = "/";
     return NextResponse.redirect(url);

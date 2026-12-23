@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { createClient } from "../../../lib/supabase/server";
+import { fetchAll } from "../../../lib/supabase/fetch-all";
 import { getActiveConvention } from "../../../lib/repositories/convention.repository";
 import { getProfile } from "../../../lib/repositories/profile.repository";
-import { money, formatDate } from "../../../lib/format";
+import { money, formatDate, searchTerm } from "../../../lib/format";
 import type { Attendee } from "../../../lib/types";
 import { DeleteButton } from "./delete-button";
 import { QrBadge } from "../../../components/features/attendees/qr-badge";
@@ -23,6 +24,7 @@ export default async function RecordsPage({
 }) {
   const sp = await searchParams;
   const q = (sp.q ?? "").trim();
+  const term = searchTerm(q);
   const genderFilter = sp.gender ?? "";
   const residencyFilter = sp.residency ?? "";
   const createdByFilter = sp.created_by ?? "";
@@ -38,28 +40,32 @@ export default async function RecordsPage({
   const { data: profilesData } = await supabase.from("profiles").select("id, full_name");
   const profilesMap = new Map(profilesData?.map((p) => [p.id, p.full_name]) ?? []);
   
-  let query = supabase
-    .from("attendees")
-    .select("*")
-    .eq("convention_id", convention.id)
-    .order("created_at", { ascending: false });
+  // Build the filtered query fresh for each page of results.
+  const buildQuery = () => {
+    let query = supabase
+      .from("attendees")
+      .select("*")
+      .eq("convention_id", convention.id)
+      .order("created_at", { ascending: false })
+      .order("id");
 
-  if (!isManagement) {
-    query = query.eq("created_by", profile?.id);
-  } else if (createdByFilter) {
-    query = query.eq("created_by", createdByFilter);
-  }
+    if (!isManagement) {
+      query = query.eq("created_by", profile?.id ?? "");
+    } else if (createdByFilter) {
+      query = query.eq("created_by", createdByFilter);
+    }
 
-  if (q) {
-    query = query.or(
-      `full_name.ilike.%${q}%,church.ilike.%${q}%,district.ilike.%${q}%,occupation.ilike.%${q}%,phone.ilike.%${q}%`
-    );
-  }
-  if (genderFilter) query = query.eq("gender", genderFilter);
-  if (residencyFilter) query = query.eq("residency", residencyFilter);
+    if (term) {
+      query = query.or(
+        `full_name.ilike.%${term}%,church.ilike.%${term}%,district.ilike.%${term}%,occupation.ilike.%${term}%,phone.ilike.%${term}%`
+      );
+    }
+    if (genderFilter) query = query.eq("gender", genderFilter);
+    if (residencyFilter) query = query.eq("residency", residencyFilter);
+    return query;
+  };
 
-  const { data } = await query;
-  const rows = (data ?? []) as Attendee[];
+  const rows = await fetchAll<Attendee>((from, to) => buildQuery().range(from, to));
 
   const total = rows.reduce((s, r) => s + Number(r.amount_paid), 0);
   const totalOutstanding = rows.reduce((s, r) => {
@@ -279,14 +285,7 @@ export default async function RecordsPage({
             </div>
           )}
         </div>
-        
-        {rows.length > 0 && (
-          <div className="p-4 border-t border-[#c6c6cd] bg-[#f8f9ff] flex justify-center">
-            <button className="text-sm font-semibold text-[#005596] hover:underline px-4 py-2 rounded-lg hover:bg-[#e5eeff] transition-colors h-10">
-              Load More Registrations
-            </button>
-          </div>
-        )}
+
       </div>
     </div>
   );

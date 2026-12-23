@@ -12,6 +12,15 @@ export function titleCase(s: string): string {
     .replace(/(^|[\s\-'])(\w)/g, (_m, a, b) => a + b.toUpperCase());
 }
 
+/**
+ * Makes free text safe to put inside a Supabase `.or("col.ilike.%…%")` filter.
+ * Commas, brackets and quotes are filter syntax there, and % / * are
+ * wildcards, so a search for "Kampala, Central" would otherwise break the query.
+ */
+export function searchTerm(s: string): string {
+  return clean(s).replace(/[,()"\\%*]/g, " ").replace(/\s+/g, " ").trim();
+}
+
 export function normalise(s: string): string {
   return titleCase(clean(s));
 }
