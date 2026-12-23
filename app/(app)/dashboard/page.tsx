@@ -1,22 +1,34 @@
+import Link from "next/link";
 import { createClient } from "../../../lib/supabase/server";
-import { getActiveConvention, getProfile } from "../../../lib/queries";
+import { fetchAll } from "../../../lib/supabase/fetch-all";
+import { getActiveConvention } from "../../../lib/repositories/convention.repository";
+import { getProfile } from "../../../lib/repositories/profile.repository";
+import { isManagement } from "../../../lib/services/authorization.service";
 import { redirect } from "next/navigation";
 import { money } from "../../../lib/format";
+import type { Attendee } from "../../../lib/types";
+
+type DashboardRow = Pick<
+  Attendee,
+  "gender" | "residency" | "amount_paid" | "payment_method" | "district" | "church" | "checked_in_at"
+>;
 
 export const dynamic = "force-dynamic";
 
 export default async function DashboardPage() {
   const [profile, convention] = await Promise.all([getProfile(), getActiveConvention()]);
-  if (!profile || (profile.role !== "system_admin" && profile.role !== "supervisor")) redirect("/");
+  if (!profile || !isManagement(profile.role)) redirect("/");
   if (!convention) return <p className="text-red-400">No active convention.</p>;
 
   const supabase = await createClient();
-  const { data } = await supabase
-    .from("attendees")
-    .select("gender, residency, amount_paid, payment_method, district, church, checked_in_at")
-    .eq("convention_id", convention.id);
-
-  const rows = data ?? [];
+  const rows = await fetchAll<DashboardRow>((from, to) =>
+    supabase
+      .from("attendees")
+      .select("gender, residency, amount_paid, payment_method, district, church, checked_in_at")
+      .eq("convention_id", convention.id)
+      .order("id")
+      .range(from, to)
+  );
   const total = rows.length;
   const collected = rows.reduce((s, r) => s + Number(r.amount_paid), 0);
   const male = rows.filter((r) => r.gender === "Male").length;
@@ -25,9 +37,16 @@ export default async function DashboardPage() {
   const nonResidents = total - residents;
   const checkedIn = rows.filter((r) => r.checked_in_at).length;
 
-  // Expected revenue & outstanding
-  const expected = residents * convention.fee_resident + nonResidents * convention.fee_non_resident;
-  const outstanding = expected - collected;
+  // Expected revenue & outstanding. Waived attendees owe nothing, so they are
+  // left out of both (the records page counts outstanding the same way).
+  const feeFor = (r: DashboardRow) =>
+    r.residency === "Resident" ? convention.fee_resident : convention.fee_non_resident;
+  const payable = rows.filter((r) => r.payment_method !== "Waived");
+  const expected = payable.reduce((s, r) => s + feeFor(r), 0);
+  const outstanding = payable.reduce(
+    (s, r) => s + Math.max(0, feeFor(r) - Number(r.amount_paid)),
+    0
+  );
 
   // Top districts
   const byDistrict: Record<string, number> = {};
@@ -48,9 +67,9 @@ export default async function DashboardPage() {
           <h2 className="text-2xl font-bold text-[#005596] md:hidden tracking-tight">Overview</h2>
           <p className="text-base text-[#45464d] mt-2">Live convention metrics & alerts.</p>
         </div>
-        <button className="bg-[#F15A24] text-white px-4 py-2 rounded-lg font-semibold text-sm shadow-sm hover:-translate-y-0.5 transition-transform">
+        <a href="/api/export" className="bg-[#F15A24] text-white px-4 py-2 rounded-lg font-semibold text-sm shadow-sm hover:-translate-y-0.5 transition-transform">
           Export Data
-        </button>
+        </a>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
@@ -152,9 +171,9 @@ export default async function DashboardPage() {
             <h4 className="text-lg font-semibold">Outstanding Payments Detected</h4>
             <p className="text-sm mt-1 opacity-90">Totaling {money(outstanding)} in uncollected registration fees. Please review the desk queue.</p>
           </div>
-          <button className="ml-auto bg-[#F15A24] text-white px-4 py-2 rounded-lg font-semibold text-sm whitespace-nowrap">
+          <Link href="/records" className="ml-auto bg-[#F15A24] text-white px-4 py-2 rounded-lg font-semibold text-sm whitespace-nowrap">
             Review Queue
-          </button>
+          </Link>
         </div>
       )}
     </>

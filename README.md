@@ -68,7 +68,7 @@ Deployment       Cloudflare Pages / Vercel
 
 ### Prerequisites
 
-- **Node.js** `18.x` or higher
+- **Node.js** `20.9` or higher (required by Next.js 16)
 - A **[Supabase](https://supabase.com)** project (free tier works)
 
 ### 1. Clone & Install
@@ -87,7 +87,10 @@ Create a `.env.local` file in the project root:
 NEXT_PUBLIC_SUPABASE_URL=your_supabase_project_url
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
 NEXT_PUBLIC_SITE_URL=http://localhost:3000
+SUPABASE_SERVICE_ROLE_KEY=your_supabase_service_role_key
 ```
+
+`SUPABASE_SERVICE_ROLE_KEY` is server-only (no `NEXT_PUBLIC_` prefix, so it never reaches the browser). User Management needs it to change roles and delete accounts.
 
 ### 3. Initialize the Database
 
@@ -96,6 +99,8 @@ Open the **Supabase SQL Editor** and run `supabase/schema.sql`. This single scri
 - All PostgreSQL tables (`profiles`, `conventions`, `attendees`, `lookups`)
 - Row Level Security (RLS) policies for every table
 - Auth triggers for automatic user profile generation on sign-up
+
+**Already have a database from an earlier version?** Run each file in `supabase/migrations/` once, in date order, instead of re-running the schema.
 
 ### 4. Run Locally
 
@@ -120,7 +125,7 @@ npm run build:cloudflare
 | **Build command** | `npm run build:cloudflare` |
 | **Output directory** | `.vercel/output/static` |
 
-Set `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and `NEXT_PUBLIC_SITE_URL` in your Cloudflare Pages environment variables dashboard.
+Set `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_SITE_URL` and `SUPABASE_SERVICE_ROLE_KEY` in your Cloudflare Pages environment variables dashboard.
 
 > If `NEXT_PUBLIC_SITE_URL` is omitted, the app automatically falls back to Cloudflare's assigned deployment URL.
 
@@ -133,7 +138,7 @@ Deploy directly via the Vercel dashboard or CLI. The app is fully compatible wit
 ## Security
 
 - **Row Level Security (RLS):** Enabled on all database tables. Every query is scoped to the authenticated user's role at the PostgreSQL level not just in application code.
-- **Server Actions:** All data mutations execute on the server. No direct API routes are exposed to the client.
+- **Server Actions:** All data mutations execute on the server, and every action checks the caller's role before acting. Server Actions are public HTTP endpoints, so a hidden button is never the only protection.
 - **HTTP-only Cookies:** Auth sessions are stored in server-side cookies, preventing XSS-based token theft.
 
 ---
