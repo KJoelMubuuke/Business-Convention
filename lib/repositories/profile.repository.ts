@@ -1,4 +1,5 @@
 import { createClient } from "../supabase/server";
+import { createAdminClient } from "../supabase/admin";
 import type { Profile, Role } from "../types";
 
 /**
@@ -31,8 +32,7 @@ export async function getAllProfiles(): Promise<Profile[]> {
   return (data ?? []) as Profile[];
 }
 
-import { createAdminClient } from "../supabase/admin";
-
+/** Uses the service-role key: callers must check the caller is an admin first. */
 export async function updateProfileRole(id: string, role: Role): Promise<void> {
   const adminClient = createAdminClient();
   const { error } = await adminClient.from("profiles").update({ role }).eq("id", id);

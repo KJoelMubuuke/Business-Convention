@@ -4,6 +4,7 @@ import {
   insertLookup as insertLookupRow,
   deleteLookup as deleteLookupRow,
 } from "../repositories/lookup.repository";
+import { ADMIN, authorize } from "./authorization.service";
 
 type ActionState = { error?: string; ok?: string } | null;
 
@@ -12,6 +13,9 @@ type ActionState = { error?: string; ok?: string } | null;
  */
 
 export async function addLookupValue(fd: FormData): Promise<ActionState> {
+  const { error: authError } = await authorize(ADMIN);
+  if (authError) return { error: authError };
+
   const parsed = lookupSchema.safeParse({
     category: clean(fd.get("category")),
     value: normalise(fd.get("value") as string),
@@ -32,5 +36,7 @@ export async function addLookupValue(fd: FormData): Promise<ActionState> {
 }
 
 export async function removeLookupValue(id: string): Promise<void> {
+  const { error } = await authorize(ADMIN);
+  if (error) return;
   await deleteLookupRow(id);
 }
