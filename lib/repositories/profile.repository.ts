@@ -1,6 +1,6 @@
 import { createClient } from "../supabase/server";
 import { createAdminClient } from "../supabase/admin";
-import type { Profile, Role } from "../types";
+import type { Profile, Role } from "../domain/types";
 
 /**
  * Data-access layer for the `profiles` table.

@@ -46,13 +46,11 @@ function DrawerLink({
 }
 
 export function MobileDrawer({ role, fullName }: MobileDrawerProps) {
-  const [open, setOpen] = useState(false);
   const pathname = usePathname();
-
-  // Close drawer on route change
-  useEffect(() => {
-    setOpen(false);
-  }, [pathname]);
+  // Remembers the page it was opened on, so it closes when the page changes.
+  const [openedOn, setOpenedOn] = useState<string | null>(null);
+  const open = openedOn === pathname;
+  const setOpen = (next: boolean) => setOpenedOn(next ? pathname : null);
 
   // Prevent body scroll when drawer is open
   useEffect(() => {

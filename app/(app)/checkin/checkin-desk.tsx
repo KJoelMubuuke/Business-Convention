@@ -3,8 +3,8 @@
 import { useActionState, useState } from "react";
 import { checkInAttendee } from "../actions/attendee.actions";
 import { createClient } from "../../../lib/supabase/client";
-import type { Attendee } from "../../../lib/types";
-import { searchTerm } from "../../../lib/format";
+import type { Attendee } from "../../../lib/domain/types";
+import { searchTerm } from "../../../lib/domain/format";
 import { QrScanner } from "../../../components/features/checkin/qr-scanner";
 
 function CheckInButton({ id }: { id: string }) {

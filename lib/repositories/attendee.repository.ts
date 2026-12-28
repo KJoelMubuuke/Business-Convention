@@ -1,5 +1,5 @@
 import { createClient } from "../supabase/server";
-import type { Attendee } from "../types";
+import type { Attendee } from "../domain/types";
 
 /**
  * Data-access layer for the `attendees` table.

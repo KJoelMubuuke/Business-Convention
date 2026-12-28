@@ -1,5 +1,5 @@
-import { lookupSchema } from "../schema";
-import { normalise, clean } from "../format";
+import { lookupSchema } from "../domain/schema";
+import { normalise, clean } from "../domain/format";
 import {
   insertLookup as insertLookupRow,
   deleteLookup as deleteLookupRow,

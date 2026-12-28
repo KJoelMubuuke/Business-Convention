@@ -1,5 +1,6 @@
-import { attendeeSchema } from "../schema";
-import { normalise, clean } from "../format";
+import { attendeeSchema } from "../domain/schema";
+import { normalise, clean } from "../domain/format";
+import { decideRegistration } from "../domain/registration";
 import { getActiveConvention } from "../repositories/convention.repository";
 import {
   getAttendeeById,
@@ -49,36 +50,19 @@ export async function registerAttendee(
   const data = parsed.data;
   const { id, allow_duplicate, ...row } = data;
 
-  // Business rule: registerers may only edit records they captured.
   const existing = id ? await getAttendeeById(id) : null;
-  if (id) {
-    if (!existing) return { error: "Record not found." };
-    if (profile.role === "registerer" && existing.created_by !== profile.id) {
-      return { error: "You can only edit records you registered." };
-    }
-  }
+  if (id && !existing) return { error: "Record not found." };
 
-  // Business rule: only a system admin can waive the fee (an existing waiver
-  // may be kept by whoever edits the record), and a waived fee is UGX 0.
-  if (data.payment_method === "Waived") {
-    if (!ADMIN.includes(profile.role) && existing?.payment_method !== "Waived") {
-      return { error: "Only a system admin can waive the fee." };
-    }
-    row.amount_paid = 0;
-  }
-
-  // Business rule: fee cap enforcement
-  const expectedFee =
-    data.residency === "Resident"
-      ? convention.fee_resident
-      : convention.fee_non_resident;
-  if (data.amount_paid > expectedFee && data.payment_method !== "Waived") {
-    return {
-      error: `Amount paid (${data.amount_paid.toLocaleString()}) exceeds the ${
-        data.residency
-      } fee of UGX ${expectedFee.toLocaleString()}.`,
-    };
-  }
+  const decision = decideRegistration({
+    actor: profile,
+    existing,
+    fees: convention,
+    residency: data.residency,
+    paymentMethod: data.payment_method,
+    amountPaid: data.amount_paid,
+  });
+  if ("error" in decision) return decision;
+  row.amount_paid = decision.amountPaid;
 
   // Business rule: duplicate prevention on new registrations
   if (!id && allow_duplicate !== "yes") {

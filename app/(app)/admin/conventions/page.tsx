@@ -2,8 +2,8 @@ import { createClient } from "../../../../lib/supabase/server";
 import { getProfile } from "../../../../lib/repositories/profile.repository";
 import { redirect } from "next/navigation";
 import { createConvention, activateConvention } from "../../actions/convention.actions";
-import type { Convention } from "../../../../lib/types";
-import { money } from "../../../../lib/format";
+import type { Convention } from "../../../../lib/domain/types";
+import { money } from "../../../../lib/domain/format";
 import ConventionForm from "./form";
 
 export const dynamic = "force-dynamic";

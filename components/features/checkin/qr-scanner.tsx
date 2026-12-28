@@ -32,7 +32,7 @@ export function QrScanner({
             onScan(decodedText);
           }
         },
-        (_error) => {
+        () => {
           // Ignore failed scans (happens every frame when no QR is visible)
         }
       );
@@ -63,7 +63,7 @@ export function QrScanner({
             className="w-full rounded-lg overflow-hidden border-2 border-[#005596]/20 bg-black min-h-[300px]"
           ></div>
           <p className="mt-4 text-sm text-[#45464d] text-center">
-            Point your camera at the QR code on the attendee's physical card to check them in
+            Point your camera at the QR code on the attendee&apos;s physical card to check them in
             automatically.
           </p>
         </div>

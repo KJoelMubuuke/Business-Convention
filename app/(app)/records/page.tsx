@@ -3,8 +3,8 @@ import { createClient } from "../../../lib/supabase/server";
 import { fetchAll } from "../../../lib/supabase/fetch-all";
 import { getActiveConvention } from "../../../lib/repositories/convention.repository";
 import { getProfile } from "../../../lib/repositories/profile.repository";
-import { money, formatDate, searchTerm } from "../../../lib/format";
-import type { Attendee } from "../../../lib/types";
+import { money, formatDate, searchTerm } from "../../../lib/domain/format";
+import type { Attendee } from "../../../lib/domain/types";
 import { DeleteButton } from "./delete-button";
 import { QrBadge } from "../../../components/features/attendees/qr-badge";
 
@@ -13,7 +13,6 @@ export const dynamic = "force-dynamic";
 const PAYMENT_BADGE: Record<string, string> = {
   Cash: "bg-[#eaf1ff] text-[#005596] border border-[#005596]/30",
   MoMo: "bg-[#eaf1ff] text-[#005596] border border-[#005596]/30",
-  Bank: "bg-[#eaf1ff] text-[#005596] border border-[#005596]/30",
   Waived: "bg-[#ffebd6] text-[#ba1a1a] border border-[#F15A24]/30",
 };
 
@@ -192,9 +191,9 @@ export default async function RecordsPage({
             <button className="h-10 rounded-lg bg-[#005596] hover:bg-[#00437a] px-4 py-2 text-sm font-semibold text-white transition-colors flex-grow sm:flex-grow-0 flex items-center justify-center gap-2">
               <span className="material-symbols-outlined text-[18px]">filter_list</span> Apply
             </button>
-            <a href="/records" className="h-10 rounded-lg bg-white hover:bg-[#e5eeff] border border-[#c6c6cd] px-4 py-2 text-sm font-semibold text-[#45464d] transition-colors flex-grow sm:flex-grow-0 flex items-center justify-center">
+            <Link href="/records" className="h-10 rounded-lg bg-white hover:bg-[#e5eeff] border border-[#c6c6cd] px-4 py-2 text-sm font-semibold text-[#45464d] transition-colors flex-grow sm:flex-grow-0 flex items-center justify-center">
               Clear
-            </a>
+            </Link>
           </div>
         </div>
       </form>

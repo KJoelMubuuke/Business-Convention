@@ -1,7 +1,7 @@
 import { createAdminClient } from "../supabase/admin";
 import { updateProfileRole } from "../repositories/profile.repository";
 import { ADMIN, authorize } from "./authorization.service";
-import type { Role } from "../types";
+import type { Role } from "../domain/types";
 
 const ROLES: Role[] = ["system_admin", "supervisor", "registerer"];
 
