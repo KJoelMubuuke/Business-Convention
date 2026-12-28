@@ -1,14 +1,16 @@
 # Business Convention Registration System
 
-**A secure, role-based, real-time registration & attendance tracking portal built for the 12th Business Convention 2026.**
+[![CI](https://github.com/KJoelMubuuke/Business-Convention/actions/workflows/ci.yml/badge.svg)](https://github.com/KJoelMubuuke/Business-Convention/actions/workflows/ci.yml)
+
+A registration, payment and check-in system for the 12th Business Convention 2026. **[Live site](https://business-convention.vercel.app)**
 
 ---
 
 ## Overview
 
-Managing a large-scale business convention with paper records and spreadsheets leads to data loss, inaccurate financial reporting, and slow check-in queues. This system eliminates that chaos entirely.
+Managing a large-scale business convention with paper records and spreadsheets leads to data loss, inaccurate financial reporting, and slow check-in queues.
 
-The **Business Convention Registration System** is a production-ready web portal that digitizes the complete attendee lifecycle from the registration desk to executive financial reporting in real time.
+The **Business Convention Registration System** replaces them with one web app, from the registration desk to the financial summary.
 
 ---
 
@@ -16,7 +18,7 @@ The **Business Convention Registration System** is a production-ready web portal
 
 | Feature | Description |
 | :--- | :--- |
-| **Intelligent Registration** | Autocomplete for Churches, Districts, and Occupations. Immediate payment status feedback across Cash, MoMo, Bank, and Waived methods. |
+| **Intelligent Registration** | Autocomplete for Churches, Districts, and Occupations. Immediate payment status feedback across Cash, MoMo and Waived methods. |
 | **Automated Fee Logic** | Dynamic pricing engine — automatically applies Resident (UGX 40,000) vs. Non-Resident (UGX 30,000) rates based on attendee type. |
 | **Live Executive Dashboard** | Real-time breakdown of revenue collected vs. outstanding, payment method splits, top districts, and check-in status. |
 | **Strict Role-Based Access** | A 3-tier privilege model enforced at both the application and database level via Supabase RLS policies. |
@@ -143,24 +145,26 @@ Deploy directly via the Vercel dashboard or CLI. The app is fully compatible wit
 
 ---
 
-## Project Structure
+## Architecture
 
-```
-convention/
-├── app/
-│   ├── (app)/              # Authenticated routes (dashboard, admin, etc.)
-│   ├── login/              # Login page
-│   ├── signup/             # Sign-up page
-│   └── forgot-password/    # Password reset
-├── components/             # Shared UI components (NavLink, forms, etc.)
-├── lib/
-│   └── supabase/           # Supabase client & server utilities
-├── supabase/
-│   └── schema.sql          # Full database schema & RLS policies
-└── public/                 # Static assets
-```
+| Folder | Responsibility |
+| :--- | :--- |
+| `lib/domain` | Business rules, validation and CSV formatting. No framework or database code; ESLint enforces this. |
+| `lib/services` | Use cases: check the caller's role, apply the rules, save |
+| `lib/repositories` | Supabase queries |
+| `lib/supabase` | Supabase clients |
+| `app` | Pages, server actions and the CSV route |
+| `components` | Shared interface components |
+| `supabase` | Database schema, access policies and migrations |
 
 ---
 
----
+## Tests
 
+```bash
+npm test            # rules, use cases and permissions
+npm run typecheck
+npm run lint
+```
+
+CI runs these and a full build on every pull request. The database policies are not covered by automated tests yet.
