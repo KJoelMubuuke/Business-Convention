@@ -1,9 +1,8 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useActionState, useRef, useState } from "react";
 import { saveAttendee } from "../../../app/(app)/actions/attendee.actions";
-import type { Attendee, Convention, Lookups } from "../../../lib/types";
-import { money } from "../../../lib/format";
+import type { Attendee, Convention, Lookups } from "../../../lib/domain/types";
 
 export default function AttendeeForm({
   lookups,
@@ -14,7 +13,6 @@ export default function AttendeeForm({
   convention: Convention;
   existing?: Attendee;
 }) {
-  const [state, action, pending] = useActionState(saveAttendee, null);
   const formRef = useRef<HTMLFormElement>(null);
   const nameRef = useRef<HTMLInputElement>(null);
 
@@ -30,15 +28,21 @@ export default function AttendeeForm({
 
   const fee = isResident ? convention.fee_resident : convention.fee_non_resident;
 
-  useEffect(() => {
-    if (state?.ok && !existing) {
-      formRef.current?.reset();
-      setIsResident(true);
-      setPaymentMethod("");
-      setAmountPaid("");
-      nameRef.current?.focus();
-    }
-  }, [state, existing]);
+  const [state, action, pending] = useActionState(
+    async (previous: Awaited<ReturnType<typeof saveAttendee>>, formData: FormData) => {
+      const result = await saveAttendee(previous, formData);
+      if (result?.ok && !existing) {
+        // Ready for the next person in the queue.
+        formRef.current?.reset();
+        setIsResident(true);
+        setPaymentMethod("");
+        setAmountPaid("");
+        nameRef.current?.focus();
+      }
+      return result;
+    },
+    null
+  );
 
   // Derived styling logic for fee badge and validation
   let feeBadgeClass = "bg-[#d3e4fe] text-[#005596]";

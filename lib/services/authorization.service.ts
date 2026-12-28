@@ -1,5 +1,5 @@
 import { getProfile } from "../repositories/profile.repository";
-import type { Profile, Role } from "../types";
+import type { Profile, Role } from "../domain/types";
 
 /**
  * Server-side permission checks.

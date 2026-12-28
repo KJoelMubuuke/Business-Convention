@@ -2,9 +2,7 @@
 
 import { useActionState } from "react";
 import { addLookup, deleteLookup } from "../../../app/(app)/actions/lookup.actions";
-import type { Lookup, LookupCategory } from "../../../lib/types";
-
-type State = { error?: string; ok?: string } | null;
+import type { Lookup, LookupCategory } from "../../../lib/domain/types";
 
 const CATEGORIES: LookupCategory[] = ["district", "church", "occupation"];
 

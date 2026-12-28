@@ -5,8 +5,8 @@ import { getActiveConvention } from "../../../lib/repositories/convention.reposi
 import { getProfile } from "../../../lib/repositories/profile.repository";
 import { isManagement } from "../../../lib/services/authorization.service";
 import { redirect } from "next/navigation";
-import { money } from "../../../lib/format";
-import type { Attendee } from "../../../lib/types";
+import { money } from "../../../lib/domain/format";
+import type { Attendee } from "../../../lib/domain/types";
 
 type DashboardRow = Pick<
   Attendee,
@@ -32,7 +32,6 @@ export default async function DashboardPage() {
   const total = rows.length;
   const collected = rows.reduce((s, r) => s + Number(r.amount_paid), 0);
   const male = rows.filter((r) => r.gender === "Male").length;
-  const female = total - male;
   const residents = rows.filter((r) => r.residency === "Resident").length;
   const nonResidents = total - residents;
   const checkedIn = rows.filter((r) => r.checked_in_at).length;

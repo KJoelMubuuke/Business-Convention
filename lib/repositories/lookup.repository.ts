@@ -1,5 +1,5 @@
 import { createClient } from "../supabase/server";
-import type { Lookup, Lookups } from "../types";
+import type { Lookup, Lookups } from "../domain/types";
 
 /**
  * Data-access layer for the `lookups` table.

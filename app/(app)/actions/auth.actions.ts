@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { clean } from "../../../lib/format";
+import { clean } from "../../../lib/domain/format";
 import { signIn, signUp, signOut as signOutService, sendPasswordReset } from "../../../lib/services/auth.service";
 
 type ActionState = { error?: string; ok?: string } | null;

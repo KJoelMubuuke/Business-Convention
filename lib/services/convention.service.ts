@@ -1,4 +1,4 @@
-import { clean } from "../format";
+import { clean } from "../domain/format";
 import {
   insertConvention,
   activateConvention as activateConventionRepo,

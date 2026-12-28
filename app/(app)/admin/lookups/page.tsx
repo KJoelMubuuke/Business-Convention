@@ -2,7 +2,7 @@ import { createClient } from "../../../../lib/supabase/server";
 import { getProfile } from "../../../../lib/repositories/profile.repository";
 import { redirect } from "next/navigation";
 import LookupsManager from "../../../../components/features/admin/lookups-manager";
-import type { Lookup } from "../../../../lib/types";
+import type { Lookup } from "../../../../lib/domain/types";
 
 export const dynamic = "force-dynamic";
 

@@ -1,24 +1,16 @@
-import { NextRequest } from "next/server";
 import { createClient } from "../../../lib/supabase/server";
 import { fetchAll } from "../../../lib/supabase/fetch-all";
 import { getActiveConvention } from "../../../lib/repositories/convention.repository";
 import { MANAGEMENT, authorize } from "../../../lib/services/authorization.service";
-import type { Attendee } from "../../../lib/types";
+import { toCsv } from "../../../lib/domain/csv";
+import type { Attendee } from "../../../lib/domain/types";
 
-const HEADERS: (keyof Attendee)[] = [
+const HEADERS: (keyof Attendee & string)[] = [
   "full_name", "occupation", "district", "church", "gender", "residency",
   "amount_paid", "payment_method", "phone", "notes", "checked_in_at", "created_at",
 ];
 
-function esc(v: unknown): string {
-  let s = String(v ?? "");
-  // A cell starting with = + - @ is run as a formula by Excel and Sheets.
-  // Plain numbers and phone numbers such as +256 700 000000 are left alone.
-  if (/^[=+\-@\t\r]/.test(s) && !/^[+-]?[\d\s()-]+$/.test(s)) s = `'${s}`;
-  return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-}
-
-export async function GET(_req: NextRequest) {
+export async function GET() {
   const { error: authError } = await authorize(MANAGEMENT);
   if (authError) return new Response(authError, { status: 403 });
 
@@ -36,12 +28,7 @@ export async function GET(_req: NextRequest) {
       .range(from, to)
   );
 
-  const csv = [
-    HEADERS.join(","),
-    ...rows.map((r) => HEADERS.map((h) => esc(r[h])).join(",")),
-  ].join("\n");
-
-  return new Response("\uFEFF" + csv, {
+  return new Response("\uFEFF" + toCsv(HEADERS, rows), {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
       "Content-Disposition": `attachment; filename="convention-${convention.year}.csv"`,

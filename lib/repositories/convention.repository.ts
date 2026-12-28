@@ -1,5 +1,5 @@
 import { createClient } from "../supabase/server";
-import type { Convention } from "../types";
+import type { Convention } from "../domain/types";
 
 /**
  * Data-access layer for the `conventions` table.

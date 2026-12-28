@@ -17,7 +17,7 @@ export interface Convention {
 
 export type Gender = "Male" | "Female";
 export type Residency = "Resident" | "Non-Resident";
-export type PaymentMethod = "Cash" | "MoMo" | "Bank" | "Waived";
+export type PaymentMethod = "Cash" | "MoMo" | "Waived";
 
 export interface Attendee {
   id: string;

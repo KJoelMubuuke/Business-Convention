@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { registerAttendee, removeAttendee, performCheckIn } from "../../../lib/services/attendee.service";
-import { clean } from "../../../lib/format";
+import { clean } from "../../../lib/domain/format";
 
 type ActionState = { error?: string; ok?: string } | null;
 

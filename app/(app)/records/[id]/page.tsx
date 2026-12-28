@@ -4,7 +4,7 @@ import { getLookups } from "../../../../lib/repositories/lookup.repository";
 import { getActiveConvention } from "../../../../lib/repositories/convention.repository";
 import { getProfile } from "../../../../lib/repositories/profile.repository";
 import AttendeeForm from "../../../../components/features/attendees/attendee-form";
-import type { Attendee } from "../../../../lib/types";
+import type { Attendee } from "../../../../lib/domain/types";
 import Link from "next/link";
 
 export const dynamic = "force-dynamic";

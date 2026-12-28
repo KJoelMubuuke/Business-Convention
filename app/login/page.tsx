@@ -97,7 +97,7 @@ export default function LoginPage() {
         
         {/* mobile-only sign-up link */}
         <p className="text-center mt-6 text-sm text-[#45464d]">
-          Don't have an account?{" "}
+          Don&apos;t have an account?{" "}
           <a href="/signup" className="text-[#005596] hover:underline font-medium">
             Sign up
           </a>

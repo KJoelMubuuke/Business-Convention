@@ -1,5 +1,5 @@
 import { createClient } from "../supabase/server";
-import { clean } from "../format";
+import { clean } from "../domain/format";
 import { getSiteOrigin } from "../site-url";
 
 type ActionState = { error?: string; ok?: string } | null;
